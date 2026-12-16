@@ -258,14 +258,15 @@ function renderSubtitles() {
         }
 
         // 単語クリック対応
-        const words = ev.text.split(' ');
+        const words = ev.text.split(/\s+/).filter(Boolean);
         words.forEach(w => {
             const span = document.createElement('span');
             span.textContent = w;
             span.className = 'clickable-word';
             span.onclick = (e) => {
                 e.stopPropagation(); // ここを押しても動画は飛ばない
-                const clean = w.replace(/[.,!?;:()"]/g, "");
+                // 前後の記号を取り除く（I'm / don't の ' は残す）
+                const clean = w.replace(/’/g, "'").replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "");
                 if(clean.trim()) showDictionaryModal(clean);
             };
             pEn.appendChild(span);
@@ -339,7 +340,8 @@ async function showDictionaryModal(word) {
 
     resultArea.innerHTML = `<div style="text-align:center; padding:20px;">
         <p style="color:#ff8b5e; animation:blink 1s infinite;">AI検索中...</p>
-        <p>"${word}"</p></div>`;
+        <p></p></div>`;
+    resultArea.querySelector('p:last-child').textContent = `"${word}"`;
 
     if(ytplayer && typeof ytplayer.pauseVideo === 'function') ytplayer.pauseVideo();
 
@@ -349,19 +351,24 @@ async function showDictionaryModal(word) {
             headers: {'Content-Type': 'text/plain'},
             body: JSON.stringify({word: word})
         });
-        if(!res.ok) throw new Error('API Error');
+        if(!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        
-        let html = `<h3>${data.word} <span class="part-of-speech">${data.partOfSpeech||''}</span></h3>
-        <dl><dt>定義</dt><dd>${data.definition}</dd></dl>`;
+        if(!data || data.error || !data.definition) throw new Error(data?.error || '辞書データが空です');
+
+        const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        let html = `<h3>${esc(data.word || word)} <span class="part-of-speech">${esc(data.partOfSpeech)}</span></h3>
+        <dl><dt>定義</dt><dd>${esc(data.definition)}</dd></dl>`;
         if(data.examples?.length) {
-            html += '<dt>例文</dt><ul>' + data.examples.map(ex=>`<li style="font-size:0.9em;color:#ccc">${ex}</li>`).join('') + '</ul>';
+            html += '<dt>例文</dt><ul>' + data.examples.map(ex=>`<li style="font-size:0.9em;color:#ccc">${esc(ex)}</li>`).join('') + '</ul>';
         }
         html += `<div style="margin-top:20px; text-align:right;">
-        <button onclick="addToWordbook('${data.word}')" style="padding:8px;background:#ff8b5e;border:none;border-radius:4px;color:#fff;cursor:pointer">+ 単語帳に追加</button></div>`;
-        
+        <button type="button" class="add-wordbook-btn" style="padding:8px;background:#ff8b5e;border:none;border-radius:4px;color:#fff;cursor:pointer">+ 単語帳に追加</button></div>`;
+
         resultArea.innerHTML = html;
+        // onclick="...('I'm')" だと ' で壊れるので、JSから直接イベントを付ける
+        resultArea.querySelector('.add-wordbook-btn').addEventListener('click', () => addToWordbook(data.word || word));
     } catch(e) {
+        console.error('[AI辞書エラー]', e);
         resultArea.innerHTML = '<p style="color:red">検索失敗</p>';
     }
 }

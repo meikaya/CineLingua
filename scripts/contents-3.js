@@ -32,12 +32,17 @@ function renderResult(data) {
     
     // 単語帳に追加ボタン（main.jsの機能と連携）
     html += `<div style="margin-top:20px;">
-             <button onclick="addToWordbook('${data.word}')" style="padding:8px 16px; background:#ff8b5e; border:none; border-radius:4px; color:#fff; cursor:pointer;">
+             <button type="button" class="add-wordbook-btn" style="padding:8px 16px; background:#ff8b5e; border:none; border-radius:4px; color:#fff; cursor:pointer;">
                + 単語帳に追加
              </button>
              </div>`;
 
     resultsDiv.innerHTML = html;
+    // onclick="...('I'm')" だと ' で壊れるので、JSから直接イベントを付ける
+    resultsDiv.querySelector('.add-wordbook-btn').addEventListener('click', () => {
+        if (typeof window.addToWordbook === 'function') window.addToWordbook(data.word);
+        else alert('単語帳への追加機能が読み込まれていません');
+    });
 }
 
 // 検索イベント
