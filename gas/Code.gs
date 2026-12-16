@@ -77,7 +77,7 @@ function lookUp_(word) {
     '}\n' +
     '類義語・対義語がなければ空の配列にしてください。';
 
-  const res = UrlFetchApp.fetch(OPENROUTER_URL, {
+  const request = {
     method: 'post',
     contentType: 'application/json',
     headers: {
@@ -97,10 +97,18 @@ function lookUp_(word) {
       }
     )),
     muteHttpExceptions: true,
-  });
+  };
 
-  const status = res.getResponseCode();
-  const data = JSON.parse(res.getContentText() || '{}');
+  // 無料AIは混んでいて一時的に断られる（rate-limited / 429）ことがあるので、少し待って2回まで再挑戦する
+  let status = 0;
+  let data = {};
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) Utilities.sleep(1500 * attempt);
+    const res = UrlFetchApp.fetch(OPENROUTER_URL, request);
+    status = res.getResponseCode();
+    data = JSON.parse(res.getContentText() || '{}');
+    if (!isRateLimited_(status, data)) break;
+  }
   if (status !== 200 || data.error) {
     const err = data.error || {};
     let msg = err.message || ('HTTP ' + status);
@@ -149,6 +157,14 @@ function getModels_() {
     .split(',')
     .map(function (m) { return m.trim(); })
     .filter(Boolean);
+}
+
+/** 混雑で一時的に断られたかどうか */
+function isRateLimited_(status, data) {
+  if (status === 429) return true;
+  const err = (data && data.error) || {};
+  const text = String(err.message || '') + ' ' + JSON.stringify(err.metadata || {});
+  return /rate.?limit/i.test(text);
 }
 
 /** 無料のAIかどうか（OpenRouterの無料AIはIDが :free で終わる） */

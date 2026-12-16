@@ -28,7 +28,8 @@ AI（OpenRouter経由）に意味を聞いて表示します。コードは `gas
 2. プロパティ `OPENROUTER_API_KEY`、値に手順1のキーを入れて保存
 3. もう1つ追加: プロパティ `MODEL`、値に手順1.5でコピーしたAIのID（`:free` で終わるもの）
    - カンマ区切りで複数書くと、1つ目が失敗したとき次のAIを自動で使います（おすすめ）
-     例: `google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free`
+     例: `google/gemma-4-31b-it:free,nvidia/nemotron-3.5-super-vl:free,google/gemma-4-26b-a4b-it:free`
+   - 提供元（google / nvidia など）が違うAIを混ぜておくと、1社が混んでいても別の会社のAIで答えられます
    - `:free` で終わらないIDを入れると、サーバーはエラーを返して動きません（有料のAIを誤って使わないための安全装置）
 
 ## 4. 動作確認
