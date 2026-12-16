@@ -7,6 +7,8 @@
  * 設定（プロジェクトの設定 → スクリプト プロパティ）:
  *   OPENROUTER_API_KEY  … 必須。OpenRouterのAPIキー（sk-or-... で始まる）
  *   MODEL               … 必須。使うAIのID。無料のAI（名前が :free で終わるもの）を指定する
+ *                         カンマ区切りで複数書くと、1つ目が失敗したとき次のAIを自動で使う
+ *                         例: google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free
  *   ALLOW_PAID          … 任意。true にしたときだけ有料のAIも使える（未設定なら無料のAIのみ）
  *
  * APIキーはコードに直接書かないこと（このファイルはGitHubで公開されるため）。
@@ -41,8 +43,8 @@ function doPost(e) {
 /** ブラウザでURLを開いたときの動作確認用 (GET) */
 function doGet() {
   const hasKey = !!PropertiesService.getScriptProperties().getProperty('OPENROUTER_API_KEY');
-  const model = getModel_();
-  return json_({ ok: true, apiKeyConfigured: hasKey, model: model || '(未設定)', freeOnly: !allowPaid_(), modelIsFree: isFree_(model) });
+  const models = getModels_();
+  return json_({ ok: true, apiKeyConfigured: hasKey, models: models, freeOnly: !allowPaid_(), modelIsFree: models.length > 0 && models.every(isFree_) });
 }
 
 /** エディタで実行して動作確認する用 */
@@ -55,10 +57,11 @@ function testLookUp() {
 function lookUp_(word) {
   const apiKey = PropertiesService.getScriptProperties().getProperty('OPENROUTER_API_KEY');
   if (!apiKey) throw new Error('OPENROUTER_API_KEY がスクリプト プロパティに設定されていません');
-  const model = getModel_();
-  if (!model) throw new Error('MODEL がスクリプト プロパティに設定されていません（:free で終わる無料のAIのIDを入れてください）');
-  if (!isFree_(model) && !allowPaid_()) {
-    throw new Error('MODEL「' + model + '」は無料のAIではありません。:free で終わるIDを指定してください');
+  const models = getModels_();
+  if (!models.length) throw new Error('MODEL がスクリプト プロパティに設定されていません（:free で終わる無料のAIのIDを入れてください）');
+  const paid = models.filter(function (m) { return !isFree_(m); });
+  if (paid.length && !allowPaid_()) {
+    throw new Error('MODEL「' + paid.join(', ') + '」は無料のAIではありません。:free で終わるIDを指定してください');
   }
 
   const prompt =
@@ -81,22 +84,30 @@ function lookUp_(word) {
       Authorization: 'Bearer ' + apiKey,
       'X-Title': 'CineLingua AI Dictionary',
     },
-    payload: JSON.stringify({
-      model: model,
-      messages: [
-        { role: 'system', content: 'あなたは正確な英和辞書です。指定された形式のJSONだけを出力します。' },
-        { role: 'user', content: prompt },
-      ],
-      temperature: 0.2,
-      max_tokens: 2000, // 推論するAIは答える前に考える分も数えるので多めにする
-    }),
+    payload: JSON.stringify(Object.assign(
+      // 1つなら model、複数なら models（OpenRouterが順番に試す）
+      models.length > 1 ? { models: models } : { model: models[0] },
+      {
+        // Gemmaなど一部のAIは system メッセージを受け付けないので、指示はすべて user にまとめる
+        messages: [
+          { role: 'user', content: 'あなたは正確な英和辞書です。指定された形式のJSONだけを出力します。\n\n' + prompt },
+        ],
+        temperature: 0.2,
+        max_tokens: 2000, // 推論するAIは答える前に考える分も数えるので多めにする
+      }
+    )),
     muteHttpExceptions: true,
   });
 
   const status = res.getResponseCode();
   const data = JSON.parse(res.getContentText() || '{}');
   if (status !== 200 || data.error) {
-    const msg = (data.error && data.error.message) || ('HTTP ' + status);
+    const err = data.error || {};
+    let msg = err.message || ('HTTP ' + status);
+    // 「Provider returned error」のときは、提供元の本当のエラー内容が metadata に入っている
+    const meta = err.metadata || {};
+    if (meta.provider_name) msg += ' [' + meta.provider_name + ']';
+    if (meta.raw) msg += ' ' + String(typeof meta.raw === 'string' ? meta.raw : JSON.stringify(meta.raw)).slice(0, 300);
     throw new Error('OpenRouter Error: ' + msg);
   }
 
@@ -133,8 +144,11 @@ function toStringArray_(v) {
   return Array.isArray(v) ? v.map(String).filter(Boolean).slice(0, 5) : [];
 }
 
-function getModel_() {
-  return String(PropertiesService.getScriptProperties().getProperty('MODEL') || '').trim();
+function getModels_() {
+  return String(PropertiesService.getScriptProperties().getProperty('MODEL') || '')
+    .split(',')
+    .map(function (m) { return m.trim(); })
+    .filter(Boolean);
 }
 
 /** 無料のAIかどうか（OpenRouterの無料AIはIDが :free で終わる） */
