@@ -81,12 +81,40 @@ function tryCreatePlayer() {
         },
         events: {
             onStateChange: onPlayerStateChange,
-            onError: (e) => console.error('[YouTube Error]', e)
+            onError: onPlayerError
         }
     });
     window.ytplayer = ytplayer;
 }
 
+
+// YouTubeで再生できないとき、理由を画面に出す
+function onPlayerError(e) {
+    console.error('[YouTube Error]', e.data);
+    const reasons = {
+        2: '動画IDが正しくありません。',
+        5: 'このブラウザでは再生できない動画です。',
+        100: '動画が削除されたか、非公開になっています。',
+        101: 'この動画は、投稿者の設定や著作権の申し立てにより、このサイトでは再生できません。',
+        150: 'この動画は、投稿者の設定や著作権の申し立てにより、このサイトでは再生できません。'
+    };
+    const box = document.getElementById('player');
+    if (!box) return;
+    const msg = document.createElement('div');
+    msg.className = 'player-error';
+    msg.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:24px;min-height:240px;background:#1f1f1f;color:#ddd;border-radius:8px';
+    msg.innerHTML = '<p style="font-size:18px;font-weight:700;color:#ff8b5e">動画を再生できません</p>';
+    const p = document.createElement('p');
+    p.textContent = reasons[e.data] || `YouTubeのエラー（コード ${e.data}）が発生しました。`;
+    msg.appendChild(p);
+    const link = document.createElement('a');
+    link.href = 'contents-1.html';
+    link.textContent = '映画一覧に戻る';
+    link.style.color = '#ff8b5e';
+    msg.appendChild(link);
+    const iframe = document.getElementById('player');
+    iframe.replaceWith(msg);
+}
 
 // --- 初期化処理 (init) ---
 async function init() {

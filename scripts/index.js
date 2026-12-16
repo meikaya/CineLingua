@@ -23,3 +23,12 @@ const swiper = new Swiper(".swiper", {
     prevEl: ".swiper-button-prev",
   },
 });
+
+// --- 動画がまだない作品（リンクなしの画像）を「準備中」カードで包む ---
+document.querySelectorAll('.container-img > img').forEach((img) => {
+  const card = document.createElement('span');
+  card.className = 'coming-soon';
+  card.title = 'この作品は準備中です';
+  img.replaceWith(card);
+  card.appendChild(img);
+});

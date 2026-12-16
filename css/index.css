@@ -156,6 +156,34 @@ main {
 }
 
 
+/* --- 動画がまだない作品（リンクなしの画像）を「準備中」カードにする --- */
+.container-img .coming-soon {
+    display: block;
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    aspect-ratio: 3 / 2;
+    cursor: default;
+}
+
+.container-img .coming-soon img {
+    filter: grayscale(70%) brightness(0.5);
+}
+
+.container-img .coming-soon::after {
+    content: '準備中';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-sub, #b3b3b3);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+
 /* =========================================
    スマホ用レスポンシブ設定 (767px以下)
    ========================================= */
@@ -214,5 +242,13 @@ main {
     .container-img::-webkit-scrollbar-thumb {
         background: var(--accent-color, #ff8b5e);
         border-radius: 2px;
+    }
+}
+
+@media screen and (max-width: 767px) {
+    .container-img .coming-soon {
+        flex: 0 0 140px;
+        scroll-snap-align: start;
+        aspect-ratio: 16 / 9;
     }
 }
