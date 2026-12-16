@@ -6,14 +6,14 @@
  *
  * 設定（プロジェクトの設定 → スクリプト プロパティ）:
  *   OPENROUTER_API_KEY  … 必須。OpenRouterのAPIキー（sk-or-... で始まる）
- *   MODEL               … 任意。使うAIモデル名。未設定なら DEFAULT_MODEL
+ *   MODEL               … 必須。使うAIのID。無料のAI（名前が :free で終わるもの）を指定する
+ *   ALLOW_PAID          … 任意。true にしたときだけ有料のAIも使える（未設定なら無料のAIのみ）
  *
  * APIキーはコードに直接書かないこと（このファイルはGitHubで公開されるため）。
  */
 
-const DEFAULT_MODEL = 'openrouter/auto';
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const CACHE_SECONDS = 6 * 60 * 60; // 同じ単語は6時間キャッシュして、AIの利用料を節約する
+const CACHE_SECONDS = 6 * 60 * 60; // 同じ単語は6時間キャッシュして、無料AIの回数制限を節約する
 
 /** サイトからの問い合わせ (POST) */
 function doPost(e) {
@@ -41,7 +41,8 @@ function doPost(e) {
 /** ブラウザでURLを開いたときの動作確認用 (GET) */
 function doGet() {
   const hasKey = !!PropertiesService.getScriptProperties().getProperty('OPENROUTER_API_KEY');
-  return json_({ ok: true, apiKeyConfigured: hasKey, model: getModel_() });
+  const model = getModel_();
+  return json_({ ok: true, apiKeyConfigured: hasKey, model: model || '(未設定)', freeOnly: !allowPaid_(), modelIsFree: isFree_(model) });
 }
 
 /** エディタで実行して動作確認する用 */
@@ -54,6 +55,11 @@ function testLookUp() {
 function lookUp_(word) {
   const apiKey = PropertiesService.getScriptProperties().getProperty('OPENROUTER_API_KEY');
   if (!apiKey) throw new Error('OPENROUTER_API_KEY がスクリプト プロパティに設定されていません');
+  const model = getModel_();
+  if (!model) throw new Error('MODEL がスクリプト プロパティに設定されていません（:free で終わる無料のAIのIDを入れてください）');
+  if (!isFree_(model) && !allowPaid_()) {
+    throw new Error('MODEL「' + model + '」は無料のAIではありません。:free で終わるIDを指定してください');
+  }
 
   const prompt =
     '英単語「' + word + '」を、日本人の英語学習者向けに解説してください。\n' +
@@ -76,7 +82,7 @@ function lookUp_(word) {
       'X-Title': 'CineLingua AI Dictionary',
     },
     payload: JSON.stringify({
-      model: getModel_(),
+      model: model,
       messages: [
         { role: 'system', content: 'あなたは正確な英和辞書です。指定された形式のJSONだけを出力します。' },
         { role: 'user', content: prompt },
@@ -108,7 +114,7 @@ function lookUp_(word) {
   };
 }
 
-/** 余計な文字を取り、英単語として妥当なものだけ通す（いたずらやAI料金の浪費を防ぐ） */
+/** 余計な文字を取り、英単語として妥当なものだけ通す（いたずらや無料AIの回数の浪費を防ぐ） */
 function normalizeWord_(raw) {
   const w = String(raw || '').trim().replace(/[’]/g, "'");
   if (!/^[A-Za-z][A-Za-z'\-]{0,39}$/.test(w)) return '';
@@ -128,7 +134,16 @@ function toStringArray_(v) {
 }
 
 function getModel_() {
-  return PropertiesService.getScriptProperties().getProperty('MODEL') || DEFAULT_MODEL;
+  return String(PropertiesService.getScriptProperties().getProperty('MODEL') || '').trim();
+}
+
+/** 無料のAIかどうか（OpenRouterの無料AIはIDが :free で終わる） */
+function isFree_(model) {
+  return /:free$/.test(model || '');
+}
+
+function allowPaid_() {
+  return PropertiesService.getScriptProperties().getProperty('ALLOW_PAID') === 'true';
 }
 
 function json_(obj) {
