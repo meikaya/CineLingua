@@ -1,0 +1,73 @@
+@charset "UTF-8";
+
+/* =========================================
+   contents-1.css - 映画・洋画ページ
+   トップページ(index.css)と同じデザインを使い、
+   このページだけの見た目を下に追加する
+   ========================================= */
+@import url("index.css");
+
+/* --- 動画がまだない作品（リンクなしの画像）を「準備中」カードにする --- */
+.container-img .coming-soon {
+    display: block;
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    aspect-ratio: 3 / 2;
+    cursor: default;
+}
+
+.container-img .coming-soon img {
+    filter: grayscale(70%) brightness(0.5);
+}
+
+.container-img .coming-soon::after {
+    content: '準備中';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-sub, #b3b3b3);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+/* --- ランキングに順位バッジを付ける --- */
+.ranking .container-img a,
+.ranking .container-img .coming-soon {
+    counter-increment: rank;
+}
+
+.ranking .container-img {
+    counter-reset: rank;
+}
+
+.ranking .container-img a::before,
+.ranking .container-img .coming-soon::before {
+    content: counter(rank);
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 3;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-gradient, linear-gradient(135deg, #ff9966, #ff5e62));
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+@media screen and (max-width: 767px) {
+    .container-img .coming-soon {
+        flex: 0 0 140px;
+        scroll-snap-align: start;
+        aspect-ratio: 16 / 9;
+    }
+}
