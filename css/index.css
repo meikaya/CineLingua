@@ -156,7 +156,7 @@ main {
 }
 
 
-/* --- 動画がまだない作品（リンクなしの画像）を「準備中」カードにする --- */
+/* --- 動画がまだない作品を「準備中」にする（作品カード・スライダー共通） --- */
 .container-img .coming-soon {
     display: block;
     position: relative;
@@ -166,23 +166,33 @@ main {
     cursor: default;
 }
 
-.container-img .coming-soon img {
-    filter: grayscale(70%) brightness(0.5);
+.swiper-slide.coming-soon-slide {
+    position: relative;
+    cursor: default;
 }
 
-.container-img .coming-soon::after {
+.container-img .coming-soon img,
+.swiper-slide.coming-soon-slide img {
+    filter: grayscale(40%) brightness(0.75);
+}
+
+/* 画像の上に薄く重ねる「準備中」の文字 */
+.container-img .coming-soon::after,
+.swiper-slide.coming-soon-slide::after {
     content: '準備中';
     position: absolute;
     inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--text-sub, #b3b3b3);
-    font-size: 14px;
+    background: rgba(0, 0, 0, 0.25);
+    color: rgba(255, 255, 255, 0.6);
+    font-size: clamp(14px, 2.2vw, 22px);
     font-weight: 700;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.3em;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
 }
-
 
 /* =========================================
    スマホ用レスポンシブ設定 (767px以下)

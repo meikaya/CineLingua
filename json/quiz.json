@@ -1,0 +1,53 @@
+{
+  "transcript": [
+    {
+      "question": "Q1. 動画がページに読み込まれるとすぐに再生を始めさせるパラメータは何ですか？",
+      "answer": "autoplay"
+    },
+    {
+      "question": "Q2. 同じページに埋め込みがたくさんあるとき、controls を 2 にすると何が良くなりますか？",
+      "sentence": "（関連文: you could get a lot of performance benefits by changing this value）",
+      "answer": "読み込みが速くなる（サムネイルをクリックして再生するまで、プレーヤーを初期化しないため）"
+    },
+    {
+      "question": "Q3. 動画の終わりに関連動画を表示するかどうかを決めるパラメータは何ですか？",
+      "answer": "rel"
+    },
+    {
+      "question": "Q4. 適切な単語を入れて文を完成させてください。",
+      "sentence": "I'm a member of the Developer ______ team.",
+      "answer": "Relations"
+    }
+  ],
+  "nasa": [
+    {
+      "question": "Q1. ジョニーは、感謝祭をひとことで表すと何だと言っていますか？",
+      "answer": "gratitude（感謝）"
+    },
+    {
+      "question": "Q2. マイクが見せたクランベリーソースは、どこの国のクランベリーですか？",
+      "answer": "ロシア"
+    },
+    {
+      "question": "Q3. 適切な単語を入れて文を完成させてください。",
+      "sentence": "This is my second Thanksgiving in ______.",
+      "answer": "space"
+    }
+  ],
+  "alice": [
+    {
+      "question": "Q1. アリスが本に注意を払うのが難しいと考える理由は何ですか？",
+      "answer": "写真がないから"
+    },
+    {
+      "question": "Q2. アリスの体の大きさが変わったとき、アリスが従うべきだった行動は何？",
+      "sentence": "（関連文: The general statement where Alice explains that she rarely follows her own good advice, leading to her troubles:）",
+      "answer": "未知の食べ物や飲み物を摂取する前に、必ずその影響を確認すること"
+    },
+    {
+      "question": "Q3. 適切な単語を選んで文を完成させてください。",
+      "sentence": "She always goes to the park, ______ it's raining.",
+      "answer": "even if"
+    }
+  ]
+}

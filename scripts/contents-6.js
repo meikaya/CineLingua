@@ -102,7 +102,7 @@ function onPlayerError(e) {
     if (!box) return;
     const msg = document.createElement('div');
     msg.className = 'player-error';
-    msg.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:24px;min-height:240px;background:#1f1f1f;color:#ddd;border-radius:8px';
+    msg.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:24px;background:#1f1f1f;color:#ddd';
     msg.innerHTML = '<p style="font-size:18px;font-weight:700;color:#ff8b5e">動画を再生できません</p>';
     const p = document.createElement('p');
     p.textContent = reasons[e.data] || `YouTubeのエラー（コード ${e.data}）が発生しました。`;
@@ -114,6 +114,61 @@ function onPlayerError(e) {
     msg.appendChild(link);
     const iframe = document.getElementById('player');
     iframe.replaceWith(msg);
+}
+
+// --- 動画ごとのクイズ (json/quiz.json) ---
+async function renderQuiz(videoKey) {
+    const box = document.getElementById('quiz-content');
+    if (!box) return;
+    let items = [];
+    try {
+        const res = await fetch('json/quiz.json');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const all = await res.json();
+        items = all[videoKey] || [];
+    } catch (e) {
+        console.error('[クイズ読み込みエラー]', e);
+    }
+
+    box.innerHTML = '';
+    if (!items.length) {
+        const p = document.createElement('p');
+        p.className = 'quiz-loading';
+        p.textContent = 'この動画のクイズは準備中です。';
+        box.appendChild(p);
+        return;
+    }
+
+    items.forEach((q) => {
+        const item = document.createElement('div');
+        item.className = 'quiz-item';
+
+        const question = document.createElement('p');
+        question.className = 'question';
+        question.textContent = q.question;
+        item.appendChild(question);
+
+        if (q.sentence) {
+            const sentence = document.createElement('p');
+            sentence.className = 'question-sentence';
+            sentence.textContent = q.sentence;
+            item.appendChild(sentence);
+        }
+
+        const container = document.createElement('div');
+        container.className = 'answer-container';
+        const button = document.createElement('button');
+        button.className = 'answer-button';
+        button.type = 'button';
+        button.textContent = '答えを表示';
+        const answer = document.createElement('p');
+        answer.className = 'answer-text hidden';
+        answer.textContent = q.answer;
+        container.append(button, answer);
+        item.appendChild(container);
+
+        box.appendChild(item);
+    });
 }
 
 // --- 初期化処理 (init) ---
@@ -149,6 +204,7 @@ async function init() {
 
     // 字幕を描画
     renderSubtitles();
+    renderQuiz(new URLSearchParams(window.location.search).get('video') || 'default');
     bindTabButtons();
     
     // データが揃ったのでプレーヤー作成を試みる

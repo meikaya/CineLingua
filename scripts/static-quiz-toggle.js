@@ -2,36 +2,17 @@
 
 /**
  * クイズセクションの答え表示/非表示を切り替えるロジック
+ * クイズは後から(JSONを読み込んでから)作られるので、
+ * 親要素でクリックを受け取る「イベント委任」にしている
  */
-function attachQuizAnswerToggle() {
-    // すべての「答え」ボタンを取得
-    const answerButtons = document.querySelectorAll('.answer-button');
+document.addEventListener('click', function (e) {
+    const button = e.target.closest('.answer-button');
+    if (!button) return;
 
-    answerButtons.forEach(button => {
-        // ボタンにクリックイベントを設定
-        button.addEventListener('click', function() {
-            // 1. クリックされたボタンの親コンテナ (.answer-container) を取得
-            const container = this.closest('.answer-container');
-            
-            if (!container) return;
+    const container = button.closest('.answer-container');
+    const answerText = container && container.querySelector('.answer-text');
+    if (!answerText) return;
 
-            // 2. 同じコンテナ内の答えのテキスト要素 (.answer-text) を取得
-            const answerText = container.querySelector('.answer-text');
-
-            if (!answerText) return;
-
-            // 3. answer-text の 'hidden' クラスをトグルする
-            answerText.classList.toggle('hidden');
-
-            // 4. ボタンのテキストも変更し、状態を分かりやすくする
-            if (answerText.classList.contains('hidden')) {
-                this.textContent = '答えを表示';
-            } else {
-                this.textContent = '答えを非表示';
-            }
-        });
-    });
-}
-
-// ページロード時に実行
-document.addEventListener('DOMContentLoaded', attachQuizAnswerToggle);
+    answerText.classList.toggle('hidden');
+    button.textContent = answerText.classList.contains('hidden') ? '答えを表示' : '答えを非表示';
+});

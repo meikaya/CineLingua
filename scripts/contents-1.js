@@ -4,6 +4,11 @@
 // contents-1.js - 映画・洋画ページ
 // =========================================
 
+// --- スライダーで動画がない作品（リンクなし）に「準備中」を重ねる ---
+document.querySelectorAll('.swiper-slide').forEach((slide) => {
+  if (!slide.querySelector('a')) slide.classList.add('coming-soon-slide');
+});
+
 // --- 上部のスライドショー（トップページと同じ動き） ---
 if (typeof Swiper === 'function') {
   new Swiper('.swiper', {

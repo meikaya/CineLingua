@@ -1,5 +1,10 @@
 'use strict';
 
+// --- スライダーで動画がない作品（リンクなし）に「準備中」を重ねる ---
+document.querySelectorAll('.swiper-slide').forEach((slide) => {
+  if (!slide.querySelector('a')) slide.classList.add('coming-soon-slide');
+});
+
 const swiper = new Swiper(".swiper", {
   centeredSlides: true, 
   loop: true, 
