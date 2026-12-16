@@ -73,6 +73,10 @@ form.addEventListener('submit', async (e) => {
         }
 
         const data = await response.json();
+        // GASはエラー時も {word:"Error", partOfSpeech:"Error", definition:"検索に失敗しました: ..."} を返す
+        if (!data || data.error || !data.definition || data.word === 'Error' || data.partOfSpeech === 'Error') {
+            throw new Error(data?.error || data?.definition || '辞書データが空です');
+        }
         renderResult(data);
 
     } catch (error) {

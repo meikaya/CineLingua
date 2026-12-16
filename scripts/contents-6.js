@@ -345,6 +345,12 @@ async function showDictionaryModal(word) {
 
     if(ytplayer && typeof ytplayer.pauseVideo === 'function') ytplayer.pauseVideo();
 
+    const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let data = null;
+    let aiError = null;
+    let source = 'AI辞書';
+
+    // 1) AI辞書(GAS)に問い合わせる
     try {
         const res = await fetch(GAS_API_URL, {
             method: 'POST',
@@ -352,25 +358,67 @@ async function showDictionaryModal(word) {
             body: JSON.stringify({word: word})
         });
         if(!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if(!data || data.error || !data.definition) throw new Error(data?.error || '辞書データが空です');
-
-        const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-        let html = `<h3>${esc(data.word || word)} <span class="part-of-speech">${esc(data.partOfSpeech)}</span></h3>
-        <dl><dt>定義</dt><dd>${esc(data.definition)}</dd></dl>`;
-        if(data.examples?.length) {
-            html += '<dt>例文</dt><ul>' + data.examples.map(ex=>`<li style="font-size:0.9em;color:#ccc">${esc(ex)}</li>`).join('') + '</ul>';
+        data = await res.json();
+        // GASはエラー時も {word:"Error", partOfSpeech:"Error", definition:"検索に失敗しました: ..."} を返すので判定する
+        if(!data || data.error || !data.definition || data.word === 'Error' || data.partOfSpeech === 'Error') {
+            throw new Error(data?.error || data?.definition || '辞書データが空です');
         }
-        html += `<div style="margin-top:20px; text-align:right;">
-        <button type="button" class="add-wordbook-btn" style="padding:8px;background:#ff8b5e;border:none;border-radius:4px;color:#fff;cursor:pointer">+ 単語帳に追加</button></div>`;
-
-        resultArea.innerHTML = html;
-        // onclick="...('I'm')" だと ' で壊れるので、JSから直接イベントを付ける
-        resultArea.querySelector('.add-wordbook-btn').addEventListener('click', () => addToWordbook(data.word || word));
     } catch(e) {
         console.error('[AI辞書エラー]', e);
-        resultArea.innerHTML = '<p style="color:red">検索失敗</p>';
+        aiError = e;
+        data = null;
     }
+
+    // 2) AI辞書が使えないときは、サイト内の辞書(json/dictionary/words.json)を探す
+    if(!data) {
+        try {
+            const local = await loadLocalDictionary();
+            const hit = local[word.toLowerCase()] || local[word.toLowerCase().replace(/'s$/, '')];
+            if(hit) { data = hit; source = '内蔵辞書'; }
+        } catch(e) {
+            console.error('[内蔵辞書エラー]', e);
+        }
+    }
+
+    // 3) どちらにもなければエラー表示（単語帳ボタンは出さない）
+    if(!data) {
+        resultArea.innerHTML = `<h3>${esc(word)}</h3>
+            <p style="color:#ff6b6b">意味を取得できませんでした。</p>
+            <p style="font-size:0.85em;color:#999">AI辞書が現在使えません。時間をおいて再度お試しください。</p>`;
+        if(aiError) {
+            const detail = document.createElement('p');
+            detail.style.cssText = 'font-size:0.75em;color:#666;margin-top:10px';
+            detail.textContent = '詳細: ' + aiError.message;
+            resultArea.appendChild(detail);
+        }
+        return;
+    }
+
+    let html = `<h3>${esc(data.word || word)} <span class="part-of-speech">${esc(data.partOfSpeech)}</span></h3>
+    <dl><dt>定義</dt><dd>${esc(data.definition)}</dd></dl>`;
+    if(data.examples?.length) {
+        html += '<dt>例文</dt><ul>' + data.examples.map(ex=>`<li style="font-size:0.9em;color:#ccc">${esc(ex)}</li>`).join('') + '</ul>';
+    }
+    if(source !== 'AI辞書') {
+        html += `<p style="font-size:0.75em;color:#999;margin-top:10px">※AI辞書が使えないため、${source}の結果を表示しています</p>`;
+    }
+    html += `<div style="margin-top:20px; text-align:right;">
+    <button type="button" class="add-wordbook-btn" style="padding:8px;background:#ff8b5e;border:none;border-radius:4px;color:#fff;cursor:pointer">+ 単語帳に追加</button></div>`;
+
+    resultArea.innerHTML = html;
+    // onclick="...('I'm')" だと ' で壊れるので、JSから直接イベントを付ける
+    resultArea.querySelector('.add-wordbook-btn').addEventListener('click', () => addToWordbook(data.word || word));
+}
+
+// サイト内の辞書を一度だけ読み込む
+let localDictionaryPromise = null;
+function loadLocalDictionary() {
+    if(!localDictionaryPromise) {
+        localDictionaryPromise = fetch('json/dictionary/words.json')
+            .then(r => { if(!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+            .catch(e => { localDictionaryPromise = null; throw e; });
+    }
+    return localDictionaryPromise;
 }
 
 // 単語帳・スクロール関連 (短縮版)
