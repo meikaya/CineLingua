@@ -1,0 +1,120 @@
+<!doctype html>
+<html>
+
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <title>字幕付き動画</title>
+   <link rel="shortcut icon" href="images/logo.svg">
+   <link rel="stylesheet" href="css/style.css">
+   <link rel="stylesheet" href="css/hamburger.css">
+   <link rel="stylesheet" href="css/contents-6.css">
+</head>
+
+<body>
+
+   <header>
+      <div class="head">
+         <section class="hamburger" id="open_nav">
+            <div class="btn-trigger" id="btn01">
+               <span></span>
+               <span></span>
+               <span></span>
+            </div>
+         </section>
+         <div class="title">
+            <h1><a href="index.html">CineLingua</a></h1>
+         </div>
+      </div>
+      <nav class="nav">
+      </nav>
+   </header>
+
+   <main>
+      <div class="left-container">
+
+         <div id="player-wrapper">
+            <div id="player"></div> 
+        </div>
+
+         <div class="translation-section">
+            <div class="language-tabs">
+               <button class="tab-button active">英語</button>
+               <button class="tab-button">日本語</button>
+            </div>
+            <div class="translation-content">
+               <div class="lang-text active"></div>
+               <div class="lang-text"></div>
+               <div id="scroll-up-btn" class="scroll-helper-btn">↑</div>
+               <div id="scroll-down-btn" class="scroll-helper-btn">↓</div>
+            </div>
+         </div>
+      </div>
+
+      <div id="quiz-section">
+         <h2 class="quiz-title">動画クイズ</h2>
+         <div id="quiz-content">
+
+            <div class="quiz-item">
+               <p class="question">Q1. アリスが本に注意を払うのが難しいと考える理由は何ですか？</p>
+               
+               <div class="answer-container">
+                  <button class="answer-button">答えを表示</button>
+                  <p class="answer-text hidden">写真がないから</p>
+               </div>
+            </div>
+
+            <div class="quiz-item">
+               <p class="question">Q2. アリスの体の大きさが変わったとき、アリスが従うべきだった行動は何？</p>
+               <p class="question-sentence">（関連文: The general statement where Alice explains that she rarely follows her own good advice, leading to her troubles:）</p>
+               <div class="answer-container">
+                  <button class="answer-button">答えを表示</button>
+                  <p class="answer-text hidden">未知の食べ物や飲み物を摂取する前に、必ずその影響を確認すること</p>
+               </div>
+            </div>
+
+            <div class="quiz-item">
+               <p class="question">Q3. 適切な単語を選んで文を完成させてください。</p>
+               <p class="question-sentence">She always goes to the park, ______ it's raining.</p>
+               <div class="answer-container">
+                  <button class="answer-button">答えを表示</button>
+                  <p class="answer-text hidden">even if</p>
+               </div>
+            </div>
+
+         </div>
+      </div>
+
+   </main>
+   <div id="dict-modal" class="modal-overlay hidden">
+     <div class="modal-content">
+       <span class="close-modal-btn">&times;</span>
+       <div id="modal-result-area">
+         </div>
+     </div>
+   </div>
+   <!-- フッター -->
+  <footer class="footer">
+    <small>🄫CineLingua</small>
+  </footer>
+
+
+
+  <!-- ハンバーガーメニューの開いた中身 -->
+  <nav id="nav">
+    <ul>
+      <li class="bo-da-"><a href="index.html">ホーム</a></li>
+      <li class="bo-da-"><a href="contents-6.html">映画・洋画</a></li>
+      <li class="bo-da-"><a href="contents-2.html">My単語帳</a></li>
+      <li class="bo-da-"><a href="contents-3.html">辞書</a></li>
+    </ul>
+  </nav>
+   
+   <script src="https://www.youtube.com/iframe_api"></script>
+
+   <script src="scripts/contents-6.js"></script>
+   <script src="scripts/static-quiz-toggle.js"></script>
+
+</body>
+
+</html>

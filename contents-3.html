@@ -1,0 +1,93 @@
+<!-- まだ辞書の部分みじんもできてない -->
+
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>辞書</title>
+  <!--  swiperを追加  -->
+  <!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" /> -->
+  <link rel="shortcut icon" href="images/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/hamburger.css">
+  <link rel="stylesheet" href="css/contents-3.css">
+</head>
+
+<body>
+
+  <header>
+    <div class="head">
+      <!-- ハンバーガーメニュ -->
+      <section class="hamburger" id="open_nav">
+        <div class="btn-trigger" id="btn01">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </section>
+      <!-- タイトル -->
+      <div class="title">
+        <h1><a href="index.html">CineLingua</a></h1>
+      </div>
+    </div>
+    <nav class="nav">
+      <!-- ハンバーガーメニューの開いた中身 -->
+    </nav>
+  </header>
+
+  <main>
+    <div class="dictionary-container">
+        <section class="search-section">
+            <h2>英単語辞書検索</h2>
+            <form id="dictionary-form" action="#">
+                <input 
+                    type="text" 
+                    id="search-input" 
+                    name="word" 
+                    placeholder="ここに検索したい英単語を入力" 
+                    required
+                >
+                <button type="submit" id="search-button">検索</button>
+            </form>
+        </section>
+        
+        <section class="results-section">
+            <div id="search-results">
+                <p class="initial-message">検索したい単語を入力して、「検索」ボタンを押してください。</p>
+            </div>
+        </section>
+    </div>
+  </main>
+
+  <!-- フッター -->
+  <footer class="footer">
+    <small>🄫CineLingua</small>
+  </footer>
+
+
+
+  <!-- ハンバーガーメニューの開いた中身 -->
+  <nav id="nav">
+    <ul>
+      <li class="bo-da-"><a href="index.html">ホーム</a></li>
+      <!-- <li class="bo-da-"><a href="contents-6.html">映画・洋画</a></li> -->
+      <li class="bo-da-"><a href="contents-2.html">My単語帳</a></li>
+      <li class="bo-da-"><a href="contents-3.html">辞書</a></li>
+    </ul>
+  </nav>
+
+
+  <!--  JavaScriptの読み込み -->
+  <script src="scripts/main.js"></script>
+  <!--  swiperを追加  -->
+  <!-- <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script> -->
+  <!--  JavaScriptの読み込み -->
+  <script src="scripts/contents-3.js"></script>
+
+</body>
+
+
+</html>
+
