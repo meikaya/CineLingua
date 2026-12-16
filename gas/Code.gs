@@ -88,7 +88,7 @@ function lookUp_(word) {
         { role: 'user', content: prompt },
       ],
       temperature: 0.2,
-      max_tokens: 600,
+      max_tokens: 2000, // 推論するAIは答える前に考える分も数えるので多めにする
     }),
     muteHttpExceptions: true,
   });
