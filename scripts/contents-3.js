@@ -5,7 +5,7 @@
 // --------------------------------------------------------
 
 // ★ここにステップ3でコピーしたGASのURLを貼る
-const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxZi5NGHgMVixSQg6Wwc9BufRbx_JkwhK8PcDkpebC4d5Q5iQevlzTwpttbEOzVv4q86w/exec"; 
+const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw0tJOKdWNiuKvXh1Q8sVkIreJyXXpy6kQr9Zcz20_zdFpDATxg5so77OemMKO_EjMU/exec"; 
 
 const form = document.getElementById('dictionary-form');
 const searchInput = document.getElementById('search-input');
