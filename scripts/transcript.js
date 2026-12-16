@@ -12,7 +12,7 @@ let currentLang = 'en';
 // --- メインの処理 ---
 
 // 1. 字幕JSONファイルを読み込む
-fetch('../json/jimaku/transcript.json')
+fetch('json/jimaku/transcript.json')
     .then(response => response.json())
     .then(data => {
         subtitles = data;
